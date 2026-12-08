@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -32,13 +34,28 @@ public class WebSecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, Environment environment) throws Exception {
+
+        boolean render = environment.acceptsProfiles(Profiles.of("render"));
 
         http
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers("/api/rest/**")
                 )
                 .authorizeHttpRequests(requests -> requests
+                        .requestMatchers(request -> render &&
+                                request.getRequestURI().startsWith("/h2-console"))
+                        .denyAll()
+
+                        .requestMatchers(request -> render &&
+                                ("GET".equals(request.getMethod()) ||
+                                 "HEAD".equals(request.getMethod())) &&
+                                (RenderSpaConfig.isDocumentPath(request.getRequestURI()) ||
+                                 request.getRequestURI().equals("/index.html") ||
+                                 request.getRequestURI().equals("/favicon.svg") ||
+                                 request.getRequestURI().equals("/icons.svg") ||
+                                 request.getRequestURI().startsWith("/assets/")))
+                        .permitAll()
                         .requestMatchers(
                                 "/login",
                                 "/register",
