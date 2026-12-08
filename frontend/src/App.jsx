@@ -659,7 +659,7 @@ function BookApp() {
 
     return (
         <div className="container">
-            <h1>Bookstore</h1>
+            <h1>Bookstore - Cloud Deployment</h1>
             <p className="subtitle">CSD230 React + Spring Boot CRUD</p>
 
             <NavBar
