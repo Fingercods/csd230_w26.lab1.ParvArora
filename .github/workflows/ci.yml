@@ -55,3 +55,17 @@ jobs:
 
       - name: Build the Linux application image
         run: docker build --tag course-app:ci .
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/lab7-cloud-deployment'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy tested commit to Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          test -n "$RENDER_DEPLOY_HOOK_URL"
+          curl --fail --silent --show-error --output /dev/null \
+            --request POST --get --data-urlencode "ref=$GITHUB_SHA" \
+            "$RENDER_DEPLOY_HOOK_URL"
